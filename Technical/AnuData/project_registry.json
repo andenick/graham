@@ -1,0 +1,140 @@
+{
+  "project": "Graham — Securities Analysis & Political Economy",
+  "version": "2.0",
+  "created": "2026-05-10",
+  "language": "Python",
+  "framework": "AnuData v2.0",
+  "description": "Institutional political economy analysis of corporations, public markets, and the economy using SEC EDGAR XBRL data (14,734 companies, 119,919 firm-years, 1983-2025). Named for Graham's analytical rigor; focused on understanding capitalist dynamics — profit rates, concentration, accumulation, sectoral structure — not stock selection.",
+  "data_sources": {
+    "primary": {
+      "name": "XBRL Superdatabase",
+      "path": "XBRL_SUPERDATABASE/DATA/exports/financial_metrics.csv",
+      "records": "175.6 MB, ~16,548 companies",
+      "coverage": "2011-2025"
+    },
+    "registry": {
+      "name": "Company Registry",
+      "path": "XBRL_SUPERDATABASE/DATA/exports/company_registry.csv",
+      "records": "16,548 companies with SIC, sector, industry"
+    },
+    "deep_history": {
+      "name": "Company Facts Archive",
+      "path": "XBRL_SUPERDATABASE/DATA/companyfacts.zip",
+      "records": "19,132 companies, raw SEC EDGAR facts",
+      "coverage": "2008-2025 (varies by company)"
+    },
+    "universes": {
+      "sp500": "XBRL_SUPERDATABASE/DATA/universes/sp500_constituents.csv"
+    },
+    "prices": {
+      "name": "yfinance Annual Prices",
+      "path": "S01/data/annual_prices.parquet",
+      "records": "50,725 price-years, 5,540 tickers",
+      "coverage": "2014-2025"
+    },
+    "macro": {
+      "name": "FRED Macro Context",
+      "path": "S01/data/fred_macro.parquet",
+      "records": "GDP deflator, fed funds, recessions, corporate profits, GDP, S&P 500",
+      "coverage": "1980-2025"
+    }
+  },
+  "studies": {
+    "S01": {
+      "name": "Data Infrastructure & Corporate Screening",
+      "description": "Load, clean, and merge SEC EDGAR XBRL data into a unified firm-year panel. Includes Graham screening as a data validation and filtering tool. The panel is the core asset for all downstream analysis.",
+      "status": "COMPLETE",
+      "phases": {
+        "L01": {"status": "COMPLETE", "script": "S01/L01_load_xbrl.py"},
+        "L01b": {"status": "COMPLETE", "script": "S01/L01b_fetch_prices.py"},
+        "L01c": {"status": "COMPLETE", "script": "S01/L01c_fred_context.py"},
+        "P01": {"status": "COMPLETE", "script": "S01/P01_defensive_screen.py"},
+        "L01d": {"status": "COMPLETE", "script": "S01/L01d_enhance_panel.py"},
+        "V01": {"status": "COMPLETE", "script": "S01/V01_validate_panel.py"},
+        "O01": {"status": "COMPLETE", "output": ["graham_base.parquet", "defensive_screen.csv", "sector_summary.csv", "annual_prices.parquet", "fred_macro.parquet"]}
+      },
+      "panel_stats": {
+        "records": 119919,
+        "companies": 14734,
+        "years": "1983-2025",
+        "columns": 80,
+        "ticker_coverage": "53.2%",
+        "sector_coverage": "92.1%",
+        "price_coverage": "36.1%"
+      }
+    },
+    "S02": {
+      "name": "Profitability & Distribution",
+      "description": "Sectoral profit rates (NOS/K, ROA, ROE), markup evolution, tax incidence, surplus distribution, financial vs non-financial comparison, growth decomposition. Tests Shaikh real competition equalization.",
+      "status": "COMPLETE",
+      "phases": {
+        "P02": {"status": "COMPLETE", "script": "S02/P02_graham_number.py"},
+        "A01": {"status": "COMPLETE", "script": "S02/A01_profit_rate_equalization.py"},
+        "A02": {"status": "COMPLETE", "script": "S02/A02_secular_profit_rate.py"},
+        "A03": {"status": "COMPLETE", "script": "S02/A03_markup_evolution.py"},
+        "A04": {"status": "COMPLETE", "script": "S02/A04_tax_incidence.py"},
+        "A05": {"status": "COMPLETE", "script": "S02/A05_distribution_of_surplus.py"},
+        "A06": {"status": "COMPLETE", "script": "S02/A06_financial_vs_nonfinancial.py"},
+        "A07": {"status": "COMPLETE", "script": "S02/A07_growth_decomposition.py"},
+        "O02": {"status": "COMPLETE", "output": ["graham_numbers.csv", "A01_sector_profit_rates.csv", "A01_profit_rate_dispersion.csv", "A02_secular_profit_rate.csv", "A03_markup_evolution.csv", "A04_tax_incidence.csv", "A05_distribution_of_surplus.csv", "A06_financial_vs_nonfinancial.csv", "A07_growth_decomposition.csv"]}
+      }
+    },
+    "S03": {
+      "name": "Capital & Investment",
+      "description": "Investment drought, buyback economy, cash hoarding, leverage cycles, organic vs financial investment, intangible capital trends.",
+      "status": "COMPLETE",
+      "phases": {
+        "B01": {"status": "COMPLETE", "script": "S03/B01_investment_drought.py"},
+        "B02": {"status": "COMPLETE", "script": "S03/B02_buyback_economy.py"},
+        "B03": {"status": "COMPLETE", "script": "S03/B03_cash_hoarding.py"},
+        "B04": {"status": "COMPLETE", "script": "S03/B04_leverage_cycles.py"},
+        "B05": {"status": "COMPLETE", "script": "S03/B05_organic_vs_financial.py"},
+        "B06": {"status": "COMPLETE", "script": "S03/B06_intangible_capital.py"},
+        "O03": {"status": "COMPLETE", "output": ["B01_investment_drought.csv", "B02_buyback_economy.csv", "B03_cash_hoarding.csv", "B04_leverage_cycles.csv", "B05_organic_vs_financial.csv", "B06_intangible_capital.csv"]}
+      }
+    },
+    "S04": {
+      "name": "Structure & Dynamics",
+      "description": "Concentration ratios, zombie firms, financialization metrics, firm size distribution, sectoral turbulence, working capital, labor cost proxy.",
+      "status": "COMPLETE",
+      "phases": {
+        "C01": {"status": "COMPLETE", "script": "S04/C01_concentration.py"},
+        "C02": {"status": "COMPLETE", "script": "S04/C02_zombie_firms.py"},
+        "C03": {"status": "COMPLETE", "script": "S04/C03_financialization.py"},
+        "C04": {"status": "COMPLETE", "script": "S04/C04_size_distribution.py"},
+        "C05": {"status": "COMPLETE", "script": "S04/C05_sectoral_turbulence.py"},
+        "C06": {"status": "COMPLETE", "script": "S04/C06_working_capital.py"},
+        "C07": {"status": "COMPLETE", "script": "S04/C07_labor_proxy.py"},
+        "O04": {"status": "COMPLETE", "output": ["C01_concentration.csv", "C02_zombie_firms.csv", "C03_financialization.csv", "C04_size_distribution.csv", "C05_sectoral_turbulence.csv", "C06_working_capital.csv", "C07_labor_proxy.csv"]}
+      }
+    },
+    "S05": {
+      "name": "Deep Dives & Cross-Cutting Analysis",
+      "description": "20 targeted analyses exploring interactions between profitability, structure, and accumulation: dispersion decomposition, zombie profiling, buyback-investment tradeoff, TCJA impact, superstar persistence, fragility index, accumulation regimes, and more.",
+      "status": "COMPLETE",
+      "phases": {
+        "D01": {"status": "COMPLETE", "script": "S05/D01_dispersion_decomposition.py"},
+        "D02": {"status": "COMPLETE", "script": "S05/D02_zombie_profiling.py"},
+        "D03": {"status": "COMPLETE", "script": "S05/D03_buyback_investment_tradeoff.py"},
+        "D04": {"status": "COMPLETE", "script": "S05/D04_tcja_windfall.py"},
+        "D05": {"status": "COMPLETE", "script": "S05/D05_zombies_and_rates.py"},
+        "D06": {"status": "COMPLETE", "script": "S05/D06_profit_vs_revenue_concentration.py"},
+        "D07": {"status": "COMPLETE", "script": "S05/D07_superstar_persistence.py"},
+        "D08": {"status": "COMPLETE", "script": "S05/D08_winner_take_all.py"},
+        "D09": {"status": "COMPLETE", "script": "S05/D09_micro_profit_share.py"},
+        "D10": {"status": "COMPLETE", "script": "S05/D10_capital_output_ratio.py"},
+        "D11": {"status": "COMPLETE", "script": "S05/D11_cycle_betas.py"},
+        "D12": {"status": "COMPLETE", "script": "S05/D12_crisis_recovery.py"},
+        "D13": {"status": "COMPLETE", "script": "S05/D13_sectoral_recomposition.py"},
+        "D14": {"status": "COMPLETE", "script": "S05/D14_rate_transmission.py"},
+        "D15": {"status": "COMPLETE", "script": "S05/D15_accumulation_regimes.py"},
+        "D16": {"status": "COMPLETE", "script": "S05/D16_self_financing.py"},
+        "D17": {"status": "COMPLETE", "script": "S05/D17_debt_funded_buybacks.py"},
+        "D18": {"status": "COMPLETE", "script": "S05/D18_asset_light.py"},
+        "D19": {"status": "COMPLETE", "script": "S05/D19_fragility_index.py"},
+        "D20": {"status": "COMPLETE", "script": "S05/D20_retained_earnings_erosion.py"},
+        "O05": {"status": "COMPLETE", "output": ["D01_dispersion_decomposition.csv", "D02_zombie_profiles.csv", "D02_zombie_dynamics.csv", "D03_buyback_investment.csv", "D04_tcja_destination.csv", "D05_zombies_rates.csv", "D06_concentration_comparison.csv", "D07_superstar_persistence.csv", "D08_winner_take_all.csv", "D09_micro_profit_share.csv", "D10_capital_output.csv", "D11_cycle_betas.csv", "D12_crisis_recovery.csv", "D13_sectoral_recomposition.csv", "D14_rate_transmission.csv", "D14_correlation_matrix.csv", "D15_accumulation_regimes.csv", "D16_self_financing.csv", "D17_debt_funded_buybacks.csv", "D18_asset_light.csv", "D19_fragility_index.csv", "D20_retained_earnings.csv"]}
+      }
+    }
+  }
+}

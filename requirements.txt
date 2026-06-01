@@ -1,0 +1,20 @@
+# Graham — Python dependencies
+# Core data / numeric
+pandas
+numpy
+pyarrow
+duckdb
+PyYAML
+requests
+
+# Statistics / modeling
+scipy
+statsmodels
+scikit-learn
+lifelines
+
+# Plotting
+matplotlib
+
+# Price data (optional; only needed for the yfinance price-fetch step)
+yfinance

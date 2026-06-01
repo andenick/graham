@@ -1,0 +1,109 @@
+# ============ Graham code-only .gitignore ============
+# --- Data trees ---
+Inputs/
+Outputs/
+**/data/
+**/figures/
+_archive/
+
+# --- Data / large binary file types ---
+*.parquet
+*.feather
+*.fst
+*.rdb
+*.rds
+*.RData
+*.rda
+*.sqlite
+*.sqlite3
+*.db
+*.duckdb
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.gz
+*.xlsx
+*.xls
+*.csv
+*.tsv
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.geojson
+*.shp
+*.docx
+*.doc
+*.pptx
+*.h5
+*.nc
+*.dta
+*.sav
+
+# --- Caches / build ---
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.eggs/
+.pytest_cache/
+**/.pytest_cache/
+.ipynb_checkpoints/
+*_cache/
+.Rproj.user/
+.Rhistory
+build/
+dist/
+node_modules/
+
+# --- Virtual envs ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- Secrets / credentials ---
+*.env
+.env
+.env.*
+!.env.example
+api_keys*
+*.key
+*.pem
+credentials*
+secrets*
+*token*
+*.secret
+
+# --- IDE / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.backup_*
+.backup_*
+
+# --- Internal / agent files (never publish) ---
+.claude/
+CLAUDE.md
+.cursor/
+AGENTS.md
+**/Handoffs/
+**/HANDOFF_*.md
+**/PROGRESS_LOG.md
+**/DECISION_LOG*.md
+**/CHECKLIST.md
+*_PLAN.md
+*_WISHLIST*.md
+NEXT_STEPS*.md
+_decouple_tmp.py
+_scrub_tmp.py
+
+# --- Data manifest is documentation, keep it despite **/data/ rule ---
+# Re-include ONLY the repo-root data/ dir (leading slash = root-anchored), and
+# within it only MANIFEST.md — all nested */data/ dirs stay ignored.
+!/data/
+/data/*
+!/data/MANIFEST.md

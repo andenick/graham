@@ -1,0 +1,206 @@
+# Style Taxonomy — Operational Definitions
+# Each style has: description, required_columns, score (continuous), flag (binary thresholds).
+# Scores are computed in L01_style_signatures.py.
+# A firm-year may carry multiple style flags simultaneously (multi-label).
+#
+# Notation:
+#   ttm = trailing twelve months (we use fiscal_year as the unit since panel is annual)
+#   N-yr = computed over a rolling N-year window per cik
+#
+# Sector handling: financials (banks/insurers) are excluded from styles whose ratios
+# don't translate (e.g., compounder ROIC). The exclusion list is per-style.
+
+styles:
+
+  cigar_butt:
+    family: deep_value
+    description: "Graham strict net-net. Trades below liquidation value of working capital."
+    flag:
+      ncav_to_price: ">= 1.5"     # NCAV per share / price >= 1.5  (i.e. price <= 0.67 NCAV)
+      market_cap_max: 300         # USD millions
+    excluded_sectors: [Financials, Financial Services, Real Estate, Utilities]
+
+  net_net:
+    family: deep_value
+    description: "Stricter cigar butt: market cap below NCAV (no margin requirement)."
+    flag:
+      ncav_to_mcap: ">= 1.0"
+    excluded_sectors: [Financials, Financial Services, Real Estate, Utilities]
+
+  classic_value:
+    family: value
+    description: "Bottom quintile of P/E and P/B simultaneously."
+    flag:
+      pe_quintile: 1
+      pb_quintile: 1
+      net_income: "> 0"
+
+  magic_formula:
+    family: value
+    description: "Greenblatt: rank on (EBIT/EV) and (EBIT/(NWC+NetFA)), top decile combined."
+    flag:
+      magic_combined_rank_decile: 1
+    excluded_sectors: [Financials, Financial Services, Utilities]
+
+  compounder:
+    family: quality
+    description: "Buffett-Munger: durable high-ROIC reinvestor with low capex intensity."
+    flag:
+      roic_5yr_mean: ">= 0.15"
+      roic_5yr_std: "<= 0.05"
+      capex_to_sales_5yr: "<= 0.05"
+      net_debt_to_ebitda: "<= 2.0"
+      gross_margin_5yr_std: "<= 0.05"
+    excluded_sectors: [Financials, Financial Services, Real Estate]
+
+  garp:
+    family: quality
+    description: "Lynch growth-at-reasonable-price."
+    flag:
+      peg: "< 1.0"
+      eps_growth_3yr: ">= 0.15"
+      eps_growth_3yr_max: 0.30
+      roe: ">= 0.15"
+      debt_to_equity: "<= 1.0"
+
+  growth:
+    family: growth
+    description: "Profitable growth, top quintile revenue + earnings growth."
+    flag:
+      revenue_growth_3yr: ">= 0.20"
+      eps_growth_3yr: ">= 0.20"
+      net_income: "> 0"
+
+  hyper_growth:
+    family: growth
+    description: "TAM story stocks; high growth, often unprofitable."
+    flag:
+      revenue_growth_3yr: ">= 0.40"
+      operating_margin: "<= 0.05"
+      cash_runway_years: ">= 2.0"
+
+  cyclical:
+    family: structural
+    description: "High earnings sensitivity to macro cycle; high operating leverage."
+    flag:
+      operating_margin_cv_5yr: ">= 0.5"
+      ppe_to_sales: ">= 0.4"
+      sectors: [Energy, Materials, Industrials, Consumer Discretionary]
+
+  defensive:
+    family: structural
+    description: "Stable demand, low beta, predictable earnings."
+    flag:
+      revenue_cv_5yr: "<= 0.08"
+      operating_margin_cv_5yr: "<= 0.20"
+      sectors: [Consumer Staples, Utilities, Healthcare, Health Care]
+
+  dividend_aristocrat:
+    family: structural
+    description: "Long uninterrupted dividend growth (relaxed to 15+ yrs given panel start)."
+    flag:
+      div_streak: ">= 15"
+      div_growth_5yr: "> 0"
+      payout_ratio: "<= 0.80"
+
+  distressed:
+    family: structural
+    description: "Severe operating + balance sheet stress; turnaround candidate."
+    flag:
+      altman_z: "< 1.8"
+      net_income: "< 0"
+      debt_to_ebitda: ">= 6"
+
+  quality_factor:
+    family: factor
+    description: "Asness QMJ-style quality composite (profitability + growth + safety + payout)."
+    flag:
+      quality_composite_decile: 10  # top decile
+
+  momentum:
+    family: factor
+    description: "Top-decile prior 12-month return (using close price)."
+    flag:
+      mom_12m_decile: 10
+
+  low_vol:
+    family: factor
+    description: "Bottom-decile trailing volatility of annual returns."
+    flag:
+      ret_vol_5yr_decile: 1
+
+  size_small:
+    family: factor
+    description: "Bottom-quintile market cap."
+    flag:
+      mcap_quintile: 1
+
+  hidden_champion:
+    family: niche
+    description: "Small-mid cap with sustained high margins, low SG&A, R&D-funded niche dominance."
+    flag:
+      market_cap_min: 200
+      market_cap_max: 5000
+      gross_margin: ">= 0.35"
+      roic_5yr_mean: ">= 0.15"
+      revenue_growth_5yr: ">= 0.08"
+      revenue_growth_5yr_max: 0.15
+      sga_to_revenue: "<= 0.20"
+
+  serial_acquirer:
+    family: structural
+    description: "Roll-up: growth via repeated bolt-on M&A."
+    flag:
+      goodwill_growth_5yr: ">= 0.20"
+      goodwill_to_assets: ">= 0.30"
+      eps_growth_3yr: ">= 0.10"
+
+  asset_light:
+    family: structural
+    description: "Scale via IP/brand/network; minimal PP&E."
+    flag:
+      ppe_to_sales: "< 0.15"
+      roic_5yr_mean: ">= 0.20"
+      fcf_margin: ">= 0.15"
+
+  asset_heavy:
+    family: structural
+    description: "Capital-intensive, low ROIC ceiling."
+    flag:
+      ppe_to_sales: ">= 0.5"
+      capex_to_sales: ">= 0.10"
+
+  zombie:
+    family: structural
+    description: "BIS narrow definition: ICR<1 for 3 yrs and firm age>10."
+    flag:
+      icr_3yr_max: 1.0
+      firm_age: ">= 10"
+
+  spawner:
+    family: quality
+    description: "Pabrai: high-ROIC core spawning new business segments."
+    flag:
+      roic_5yr_mean: ">= 0.20"
+      revenue_growth_5yr: ">= 0.10"
+      rd_intensity: ">= 0.05"
+      market_cap_min: 1000
+
+  capital_cycle_play:
+    family: structural
+    description: "Industry capex collapsed (capex/D&A < 0.8 for 2+ yrs); buy survivors."
+    flag:
+      industry_capex_to_dna_2yr: "< 0.8"
+      icr: ">= 2.0"   # firm-level survivor
+
+# Universe filters (default population for style tagging)
+universe:
+  min_revenue_usd_mn: 10
+  min_total_assets_usd_mn: 10
+  exclude_unknown_sector: false   # keep Unknown for style tagging; analytics can filter
+
+# Sector normalization (panel has dupes from multiple data sources)
+sector_normalization:
+  "Information Technology": "Technology"
+  "Health Care": "Healthcare"
+  "Financials": "Financial Services"
