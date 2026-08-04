@@ -271,8 +271,16 @@ Measured from the tracked tree:
 
 Be aware of what this repository does and does not let you check:
 
-- **No test suite and no CI.** None of the 194 scripts has automated tests, and nothing runs
-  on push. The files with "test" in the name (`S14/H09_rate_stress_test.py`,
+- **Essentially no test coverage, and no CI.** There is exactly one test — a smoke test that
+  compiles every shipped script:
+
+  ```
+  python tests/test_scripts_compile.py     # or: pytest tests/
+  ```
+
+  It needs no data and no third-party packages, and it catches syntax errors and nothing
+  else. No analysis in this repository has a correctness test, and nothing runs on push.
+  The files with "test" in the name (`S14/H09_rate_stress_test.py`,
   `S35/G04_backtest_engine.py`) are subject-matter analyses, not software tests.
   `S01/V01_validate_panel.py` is a data-quality report on a built panel, not a test of the code.
 - **No sample data.** The repository ships code only, so there is nothing to smoke-test
