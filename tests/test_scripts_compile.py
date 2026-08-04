@@ -17,8 +17,6 @@ Or under pytest:
 
 from __future__ import annotations
 
-import py_compile
-import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -31,17 +29,16 @@ def iter_scripts() -> list[Path]:
 
 
 def compile_all() -> tuple[int, list[tuple[Path, str]]]:
-    """Compile every script. Returns (attempted, [(path, error), ...])."""
+    """Compile every script in memory. Returns (attempted, [(path, error), ...])."""
     scripts = iter_scripts()
     failures: list[tuple[Path, str]] = []
-    # Write bytecode to a scratch file so we never touch the working tree.
-    with tempfile.TemporaryDirectory() as tmp:
-        cfile = str(Path(tmp) / "smoke.pyc")
-        for script in scripts:
-            try:
-                py_compile.compile(str(script), cfile=cfile, doraise=True)
-            except py_compile.PyCompileError as exc:
-                failures.append((script, str(exc)))
+    for script in scripts:
+        source = script.read_text(encoding="utf-8")
+        try:
+            # Compile only — nothing is written to disk and nothing is executed.
+            compile(source, str(script), "exec")
+        except SyntaxError as exc:
+            failures.append((script, f"{exc.__class__.__name__}: {exc}"))
     return len(scripts), failures
 
 
