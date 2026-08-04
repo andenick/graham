@@ -21,12 +21,18 @@ The core asset is an XBRL fundamentals panel built from SEC EDGAR company facts:
    - **FRED** — get a free key at <https://fred.stlouisfed.org/docs/api/api_key.html>, then set `FRED_API_KEY`.
    - **BEA** — get a free key at <https://apps.bea.gov/API/signup/>, then set `BEA_API_KEY`.
 
+4. **Set your SEC contact string.** SEC EDGAR's [fair-access policy](https://www.sec.gov/os/accessing-edgar-data)
+   requires every request to carry a descriptive `User-Agent` with a real contact address.
+   The steps that call EDGAR directly read it from `SEC_USER_AGENT`:
+   ```
+   export SEC_USER_AGENT="Graham/1.0 you@example.com"
+   ```
+   Use **your own** address — SEC rate-limiting and abuse enforcement follow this value.
+   If it is unset, those steps emit a `RuntimeWarning` and send a placeholder that SEC may throttle.
+
    Copy `.env.example` to `.env` and fill in your values, or export them in your shell.
-4. **Run** any pipeline step, e.g.:
-   ```
-   python Technical/AnuData/S01/L01_load_xbrl.py
-   ```
-   Steps under `S01` build the core `graham_base.parquet` panel; later studies read it.
+5. **Run** the pipeline in order — see [Build chain](#build-chain) below for the full
+   sequence and what each step produces.
 
 ## Research Questions
 - How do profit rates vary across sectors and over time? Is there equalization?

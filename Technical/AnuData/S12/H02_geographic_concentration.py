@@ -7,7 +7,9 @@ Falls back to FFIEC state data for banks.
 """
 
 import json
+import os
 import time
+import warnings
 from pathlib import Path
 
 import pandas as pd
@@ -18,7 +20,22 @@ BASE = Path(__file__).parent.parent / "S01" / "data" / "graham_base.parquet"
 FFIEC_FILE = Path(__file__).parent.parent / "S17" / "data" / "ffiec_bank_panel.parquet"
 MIN_YEAR = 2008
 
-SEC_HEADERS = {"User-Agent": "Graham Research <maintainer>@gmail.com"}
+# SEC EDGAR fair-access policy requires a descriptive User-Agent carrying a real
+# contact address of *whoever is making the request*. Set SEC_USER_AGENT to your
+# own value (see .env.example), e.g. "Graham Research you@example.com".
+SEC_USER_AGENT = os.environ.get("SEC_USER_AGENT", "").strip()
+if not SEC_USER_AGENT:
+    SEC_USER_AGENT = "Graham Research (SEC_USER_AGENT unset)"
+    warnings.warn(
+        "SEC_USER_AGENT is not set. SEC EDGAR fair-access policy "
+        "(https://www.sec.gov/os/accessing-edgar-data) requires a descriptive "
+        "User-Agent containing your own contact address; requests may be "
+        "throttled or refused. Set SEC_USER_AGENT (see .env.example).",
+        RuntimeWarning,
+        stacklevel=2,
+    )
+
+SEC_HEADERS = {"User-Agent": SEC_USER_AGENT}
 BATCH_SIZE = 200
 DELAY = 0.12
 

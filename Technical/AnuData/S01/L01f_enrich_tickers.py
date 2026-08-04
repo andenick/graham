@@ -8,6 +8,7 @@ then re-merges annual prices for newly-tickered firms.
 
 import json
 import time
+import warnings
 from pathlib import Path
 
 import pandas as pd
@@ -22,7 +23,21 @@ TICKERS_CACHE = DATA_ROOT / "XBRL_SUPERDATABASE/manifests/company_tickers_cache.
 REGISTRY_PATH = DATA_ROOT / "XBRL_SUPERDATABASE/DATA/exports/company_registry.csv"
 
 SEC_TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
-USER_AGENT = "Graham/1.0 <maintainer>@gmail.com"
+
+# SEC EDGAR fair-access policy requires a descriptive User-Agent carrying a real
+# contact address of *whoever is making the request*. Set SEC_USER_AGENT to your
+# own value (see .env.example), e.g. "Graham/1.0 you@example.com".
+USER_AGENT = os.environ.get("SEC_USER_AGENT", "").strip()
+if not USER_AGENT:
+    USER_AGENT = "Graham/1.0 (SEC_USER_AGENT unset)"
+    warnings.warn(
+        "SEC_USER_AGENT is not set. SEC EDGAR fair-access policy "
+        "(https://www.sec.gov/os/accessing-edgar-data) requires a descriptive "
+        "User-Agent containing your own contact address; requests may be "
+        "throttled or refused. Set SEC_USER_AGENT (see .env.example).",
+        RuntimeWarning,
+        stacklevel=2,
+    )
 
 
 def load_cik_ticker_maps() -> dict[str, str]:

@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 import requests
 import time
+import warnings
 import os
 DATA_ROOT = Path(os.environ.get("DATA_ROOT", "data"))
 
@@ -20,7 +21,21 @@ DATA_DIR = Path(__file__).parent / "data"
 BASE = Path(__file__).parent.parent / "S01" / "data" / "graham_base_clean.parquet"
 SEC_13F_DIR = DATA_ROOT / "SEC_13F_DATA/DATA"
 SEC_EFTS_URL = "https://efts.sec.gov/LATEST/search-index"
-USER_AGENT = "Graham/1.0 <maintainer>@gmail.com"
+
+# SEC EDGAR fair-access policy requires a descriptive User-Agent carrying a real
+# contact address of *whoever is making the request*. Set SEC_USER_AGENT to your
+# own value (see .env.example), e.g. "Graham/1.0 you@example.com".
+USER_AGENT = os.environ.get("SEC_USER_AGENT", "").strip()
+if not USER_AGENT:
+    USER_AGENT = "Graham/1.0 (SEC_USER_AGENT unset)"
+    warnings.warn(
+        "SEC_USER_AGENT is not set. SEC EDGAR fair-access policy "
+        "(https://www.sec.gov/os/accessing-edgar-data) requires a descriptive "
+        "User-Agent containing your own contact address; requests may be "
+        "throttled or refused. Set SEC_USER_AGENT (see .env.example).",
+        RuntimeWarning,
+        stacklevel=2,
+    )
 MAX_FIRMS = 200
 RATE_LIMIT_SLEEP = 0.15
 
