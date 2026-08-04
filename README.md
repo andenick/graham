@@ -42,6 +42,14 @@ Per-column coverage is reported by `S01/V01_validate_panel.py`.
 5. **Run** the pipeline in order — see [Build chain](#build-chain) below for the full
    sequence and what each step produces.
 
+## Licence and citation
+
+Dual-licensed: **MIT** for the code, **CC BY 4.0** for data outputs, figures and
+documentation produced by this project. Upstream data sources (SEC EDGAR, FRED, BEA and
+the rest) retain their own terms. See [`LICENSE`](LICENSE) and [`LICENSES.md`](LICENSES.md).
+
+If you use this work, cite it using [`CITATION.cff`](CITATION.cff).
+
 ## Research Questions
 - How do profit rates vary across sectors and over time? Is there equalization?
 - What do concentration patterns reveal about market structure?

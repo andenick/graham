@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "Graham: Securities Analysis & Political Economy"
+message: "If you use this software or data, please cite it using the metadata from this file."
+type: software
+authors:
+  - family-names: Anderson
+    given-names: Nicholas
+    email: <maintainer>@gmail.com
+    affiliation: "The New School for Social Research"
+repository-code: "https://github.com/andenick/graham"
+abstract: >-
+  Institutional political-economy analysis of corporations, public markets, and
+  the economy using SEC EDGAR filing data. The core asset is an XBRL fundamentals
+  panel built from SEC EDGAR company facts: 14,734 companies, 119,919 firm-years,
+  80 financial variables, spanning 1983-2025, assembled entirely from public
+  sources. Studies span profitability and distribution, capital and investment,
+  market structure and dynamics, financial fragility, and labor share. Code-only
+  release; source data is rebuilt from public sources per the manifest.
+keywords:
+  - political-economy
+  - securities-analysis
+  - sec-edgar
+  - xbrl
+  - financialization
+date-released: "2026-05-31"
+license: MIT
