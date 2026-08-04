@@ -2,6 +2,11 @@
 """
 L01: Load XBRL Superdatabase financial data for Graham Securities Analysis.
 
+CANONICAL base-panel builder. This is the S01 step the rest of the pipeline
+assumes; run it first. L01_build_xbrl_db.py is an optional alternative that
+produces a compatible panel via a full DuckDB fact ingest — use that one only
+if you also want the fact-level database. See the build chain in README.md.
+
 Two-source strategy:
   1. Primary: financial_metrics.csv (preprocessed, 16,548 companies, 2011-2025)
      - Strong on income statement + cash flow

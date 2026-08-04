@@ -3,7 +3,7 @@
   "version": "2.0",
   "created": "2026-05-10",
   "language": "Python",
-  "framework": "AnuData v2.0",
+  "registry_scope": "PARTIAL — this file documents studies S01-S05 only. The tree contains 34 study directories (S01-S08, S10-S35). The authoritative list of all studies is the study table in README.md; this file is retained as an early-development record and is not updated as studies are added.",
   "description": "Institutional political economy analysis of corporations, public markets, and the economy using SEC EDGAR XBRL data (14,734 companies, 119,919 firm-years, 1983-2025). Named for Graham's analytical rigor; focused on understanding capitalist dynamics — profit rates, concentration, accumulation, sectoral structure — not stock selection.",
   "data_sources": {
     "primary": {

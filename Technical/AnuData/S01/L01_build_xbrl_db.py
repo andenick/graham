@@ -2,6 +2,11 @@
 """
 L01_build_xbrl_db: Extract ALL XBRL data from SEC EDGAR companyfacts.zip into DuckDB.
 
+OPTIONAL alternative to the canonical base-panel builder, L01_load_xbrl.py.
+Both write graham_base.parquet; L01_load_xbrl.py is the one the rest of the
+pipeline assumes. Run this instead only if you also want the complete
+fact-level DuckDB database to query directly. See the build chain in README.md.
+
 Produces graham_xbrl.duckdb with:
   - facts: ~294M rows (every XBRL observation, all taxonomies, all forms)
   - companies: ~17K rows with tickers + sectors
