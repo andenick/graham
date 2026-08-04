@@ -17,9 +17,31 @@ DATA_DIR = Path(__file__).parent / "data"
 BASE = Path(__file__).parent.parent / "S01" / "data" / "graham_base.parquet"
 NIPA_FILE = DATA_DIR / "M07_nipa_reference.parquet"
 FRED_MACRO = Path(__file__).parent.parent / "S01" / "data" / "fred_macro.parquet"
-BEA_T11200 = DATA_ROOT / "BEA/data/[2025.10.22] nipa_T11200_A_1929_2025.csv"
-BEA_T50100 = DATA_ROOT / "BEA/data/[2025.09.29] nipa_T50100_A_1929_2025.csv"
+BEA_DIR = DATA_ROOT / "BEA/data"
 MIN_YEAR = 2008
+
+
+def find_bea_table(bea_dir: Path, table_id: str) -> Path:
+    """Locate a BEA NIPA table CSV without assuming a local filename convention.
+
+    Matches any CSV in `bea_dir` whose name contains the NIPA table id, so a file
+    downloaded straight from BEA (``nipa_T11200_A_1929_2025.csv``) works, as does one
+    carrying a local acquisition-date prefix (``[YYYY.MM.DD] nipa_T11200_...csv``).
+    Returns the most recently modified match; if there is none, returns a nominal
+    path that does not exist, so callers' ``.exists()`` guards behave as before.
+    """
+    matches = sorted(
+        bea_dir.glob(f"*{table_id}*.csv"),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+    return matches[0] if matches else bea_dir / f"nipa_{table_id}_A.csv"
+
+
+# NIPA Table 1.12 (National Income by Type of Income) and Table 5.1 (Saving and
+# Investment) — see data/MANIFEST.md for download links.
+BEA_T11200 = find_bea_table(BEA_DIR, "T11200")
+BEA_T50100 = find_bea_table(BEA_DIR, "T50100")
 
 
 def load_nipa_line(bea_path: Path, line_desc: str) -> pd.Series:

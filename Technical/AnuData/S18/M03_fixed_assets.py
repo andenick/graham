@@ -33,9 +33,27 @@ SECTOR_NAICS_MAP = {
 }
 
 
+def find_bea_table(bea_dir: Path, table_id: str) -> Path:
+    """Locate a BEA NIPA table CSV without assuming a local filename convention.
+
+    Matches any CSV in `bea_dir` whose name contains the NIPA table id, so a file
+    downloaded straight from BEA (``nipa_T50100_A_1929_2025.csv``) works, as does one
+    carrying a local acquisition-date prefix (``[YYYY.MM.DD] nipa_T50100_...csv``).
+    Returns the most recently modified match; if there is none, returns a nominal
+    path that does not exist, so callers' ``.exists()`` guards behave as before.
+    """
+    matches = sorted(
+        bea_dir.glob(f"*{table_id}*.csv"),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+    return matches[0] if matches else bea_dir / f"nipa_{table_id}_A.csv"
+
+
 def load_bea_nipa_investment() -> pd.DataFrame:
     """Extract investment and depreciation from NIPA T50100."""
-    t50100 = BEA_DIR / "[2025.09.29] nipa_T50100_A_1929_2025.csv"
+    # NIPA Table 5.1 (Saving and Investment) — see data/MANIFEST.md.
+    t50100 = find_bea_table(BEA_DIR, "T50100")
     if not t50100.exists():
         return pd.DataFrame()
 

@@ -18,7 +18,28 @@ DATA_ROOT = Path(os.environ.get("DATA_ROOT", "data"))
 
 DATA_DIR = Path(__file__).parent / "data"
 CLEAN_PATH = DATA_DIR / "graham_base_clean.parquet"
-BEA_T11200 = DATA_ROOT / "BEA/data/[2025.10.22] nipa_T11200_A_1929_2025.csv"
+BEA_DIR = DATA_ROOT / "BEA/data"
+
+
+def find_bea_table(bea_dir: Path, table_id: str) -> Path:
+    """Locate a BEA NIPA table CSV without assuming a local filename convention.
+
+    Matches any CSV in `bea_dir` whose name contains the NIPA table id, so a file
+    downloaded straight from BEA (``nipa_T11200_A_1929_2025.csv``) works, as does one
+    carrying a local acquisition-date prefix (``[YYYY.MM.DD] nipa_T11200_...csv``).
+    Returns the most recently modified match; if there is none, returns a nominal
+    path that does not exist, so callers' ``.exists()`` guards behave as before.
+    """
+    matches = sorted(
+        bea_dir.glob(f"*{table_id}*.csv"),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+    return matches[0] if matches else bea_dir / f"nipa_{table_id}_A.csv"
+
+
+# NIPA Table 1.12 (National Income by Type of Income) — see data/MANIFEST.md.
+BEA_T11200 = find_bea_table(BEA_DIR, "T11200")
 
 FINANCIAL_SECTORS = {"Financial Services", "Financials"}
 FINANCIAL_SIC_RANGE = (6000, 6999)
