@@ -6,7 +6,7 @@ authors:
   - family-names: Anderson
     given-names: Nicholas
     email: <maintainer>@gmail.com
-    affiliation: "The New School for Social Research"
+    website: "https://www.nickanderson.us/"
 repository-code: "https://github.com/andenick/graham"
 abstract: >-
   Institutional political-economy analysis of corporations, public markets, and
