@@ -39,7 +39,11 @@ Per-column coverage is reported by `S01/V01_validate_panel.py`.
    If it is unset, those steps emit a `RuntimeWarning` and send a placeholder that SEC may throttle.
 
    Copy `.env.example` to `.env` and fill in your values, or export them in your shell.
-5. **Run** the pipeline in order — see [Build chain](#build-chain) below for the full
+5. **Check your setup.** Run `python scripts/check_setup.py`. It prints `OK` or `MISSING <name>`
+   (with how to fix it) for every variable in `.env.example` and exits 1 if `DATA_ROOT` is
+   missing. `paths.py` is the one module that resolves `DATA_ROOT` (command line, environment,
+   `.env`, then `./data`).
+6. **Run** the pipeline in order — see [Build chain](#build-chain) below for the full
    sequence and what each step produces.
 
 ## Licence and citation

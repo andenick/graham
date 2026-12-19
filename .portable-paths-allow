@@ -1,0 +1,50 @@
+# Recorded exemptions (Portable Paths Standard). Every entry names a public term in this repository.
+
+[[allow]]
+path = "CITATION.cff"
+pattern = "(?i)Anders[o]n|Nichola[s]|nickanders[o]n"
+reason = "Author name and personal-site link in citation metadata; allowed in public repositories by the author identity policy"
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "LICENSE"
+pattern = "(?i)Anders[o]n|andeni[c]k"
+reason = "Copyright holder name and the repository URL in the licence text; allowed by the author identity policy"
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "README.md"
+pattern = "(?i)Shai[k]h"
+reason = "Scholarly theory (profit-rate equalization) credited to its published author; public subject of the research"
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "Technical/AnuData/S*/*.py"
+pattern = "(?i)Shai[k]h"
+reason = "Scholarly theory credited to its published author in analysis code comments and labels; public subject"
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "Technical/AnuData/S19/R01_arellano_bond.py"
+pattern = "Anders[o]n-Hsiao"
+reason = "The estimator name is the published name of an instrumental-variables panel estimator, not a private name"
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "Technical/AnuData/S32/L02_style_definitions.yaml"
+pattern = "Buffe[t]t-Munger"
+reason = "Names a published investment style in a style description; not a workspace name"
+owner = "repository-maintainer"
+review_by = 2027-06-30
+
+[[allow]]
+path = "Technical/AnuData/project_registry.json"
+pattern = "(?i)Shai[k]h"
+reason = "Description text crediting a published theory to its author; public subject"
+owner = "repository-maintainer"
+review_by = 2027-06-30
