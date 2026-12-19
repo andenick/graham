@@ -3,7 +3,7 @@
 ## Overview
 Institutional political economy analysis of corporations, public markets, and the economy using SEC EDGAR filing data. Named for Benjamin Graham's pioneering work in systematic securities analysis — the project uses his analytical rigor but applies it to understanding the structure and dynamics of American capitalism, not stock selection.
 
-The core asset is an XBRL fundamentals panel built from SEC EDGAR company facts: 14,734 companies, 119,919 firm-years, 80 financial variables, spanning 1983-2025. It is assembled entirely from public sources (see `data/MANIFEST.md`).
+The core asset is an XBRL fundamentals panel built from SEC EDGAR company facts. The study panel (`S01/data/graham_base_clean.parquet`, May 2026 build) has 14,734 companies, 122,173 firm-years and 94 columns, spanning fiscal years 1980-2025; fiscal 2025 is thin because the SEC download predates most FY2025 filings. It is assembled entirely from public sources (see `data/MANIFEST.md`).
 
 **How dense is that panel?** Read the headline with its qualifier: only **13 of the 80 columns
 exceed 90% coverage**, and the panel is far thinner at the early end than the 1983-2025 span
@@ -268,7 +268,7 @@ Measured from the tracked tree:
 | Study directories | 34 (`S01`-`S08`, `S10`-`S35`) |
 | Python scripts | 194 |
 | Figure scripts (`S06`) | 14, plus a shared `style.py` |
-| Panel | 119,919 firm-years · 14,734 companies · 80 columns · 1983-2025 |
+| Panel | 122,173 firm-years · 14,734 companies · 94 columns · 1980-2025 |
 | Panel density | 13 of 80 columns above 90% coverage; dense from 2008 |
 
 ## Reproducibility and verification status
