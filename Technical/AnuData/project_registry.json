@@ -3,7 +3,7 @@
   "version": "2.0",
   "created": "2026-05-10",
   "language": "Python",
-  "registry_scope": "PARTIAL — this file documents studies S01-S05 only. The tree contains 34 study directories (S01-S08, S10-S35). The authoritative list of all studies is the study table in README.md; this file is retained as an early-development record and is not updated as studies are added.",
+  "registry_scope": "COMPLETE — all 35 study folders S01-S35 (S09 is an empty folder). S01-S05 keep their original phase detail; S06-S35 were added 2026-12-19 from Technical/AnuData/study_inventory.csv (scripts, inputs, outputs and last run date read from disk).",
   "description": "Institutional political economy analysis of corporations, public markets, and the economy using SEC EDGAR XBRL data (14,734 companies, 119,919 firm-years, 1983-2025). Named for Graham's analytical rigor; focused on understanding capitalist dynamics — profit rates, concentration, accumulation, sectoral structure — not stock selection.",
   "data_sources": {
     "primary": {
@@ -45,13 +45,40 @@
       "description": "Load, clean, and merge SEC EDGAR XBRL data into a unified firm-year panel. Includes Graham screening as a data validation and filtering tool. The panel is the core asset for all downstream analysis.",
       "status": "COMPLETE",
       "phases": {
-        "L01": {"status": "COMPLETE", "script": "S01/L01_load_xbrl.py"},
-        "L01b": {"status": "COMPLETE", "script": "S01/L01b_fetch_prices.py"},
-        "L01c": {"status": "COMPLETE", "script": "S01/L01c_fred_context.py"},
-        "P01": {"status": "COMPLETE", "script": "S01/P01_defensive_screen.py"},
-        "L01d": {"status": "COMPLETE", "script": "S01/L01d_enhance_panel.py"},
-        "V01": {"status": "COMPLETE", "script": "S01/V01_validate_panel.py"},
-        "O01": {"status": "COMPLETE", "output": ["graham_base.parquet", "defensive_screen.csv", "sector_summary.csv", "annual_prices.parquet", "fred_macro.parquet"]}
+        "L01": {
+          "status": "COMPLETE",
+          "script": "S01/L01_load_xbrl.py"
+        },
+        "L01b": {
+          "status": "COMPLETE",
+          "script": "S01/L01b_fetch_prices.py"
+        },
+        "L01c": {
+          "status": "COMPLETE",
+          "script": "S01/L01c_fred_context.py"
+        },
+        "P01": {
+          "status": "COMPLETE",
+          "script": "S01/P01_defensive_screen.py"
+        },
+        "L01d": {
+          "status": "COMPLETE",
+          "script": "S01/L01d_enhance_panel.py"
+        },
+        "V01": {
+          "status": "COMPLETE",
+          "script": "S01/V01_validate_panel.py"
+        },
+        "O01": {
+          "status": "COMPLETE",
+          "output": [
+            "graham_base.parquet",
+            "defensive_screen.csv",
+            "sector_summary.csv",
+            "annual_prices.parquet",
+            "fred_macro.parquet"
+          ]
+        }
       },
       "panel_stats": {
         "records": 119919,
@@ -68,15 +95,52 @@
       "description": "Sectoral profit rates (NOS/K, ROA, ROE), markup evolution, tax incidence, surplus distribution, financial vs non-financial comparison, growth decomposition. Tests Shaikh real competition equalization.",
       "status": "COMPLETE",
       "phases": {
-        "P02": {"status": "COMPLETE", "script": "S02/P02_graham_number.py"},
-        "A01": {"status": "COMPLETE", "script": "S02/A01_profit_rate_equalization.py"},
-        "A02": {"status": "COMPLETE", "script": "S02/A02_secular_profit_rate.py"},
-        "A03": {"status": "COMPLETE", "script": "S02/A03_markup_evolution.py"},
-        "A04": {"status": "COMPLETE", "script": "S02/A04_tax_incidence.py"},
-        "A05": {"status": "COMPLETE", "script": "S02/A05_distribution_of_surplus.py"},
-        "A06": {"status": "COMPLETE", "script": "S02/A06_financial_vs_nonfinancial.py"},
-        "A07": {"status": "COMPLETE", "script": "S02/A07_growth_decomposition.py"},
-        "O02": {"status": "COMPLETE", "output": ["graham_numbers.csv", "A01_sector_profit_rates.csv", "A01_profit_rate_dispersion.csv", "A02_secular_profit_rate.csv", "A03_markup_evolution.csv", "A04_tax_incidence.csv", "A05_distribution_of_surplus.csv", "A06_financial_vs_nonfinancial.csv", "A07_growth_decomposition.csv"]}
+        "P02": {
+          "status": "COMPLETE",
+          "script": "S02/P02_graham_number.py"
+        },
+        "A01": {
+          "status": "COMPLETE",
+          "script": "S02/A01_profit_rate_equalization.py"
+        },
+        "A02": {
+          "status": "COMPLETE",
+          "script": "S02/A02_secular_profit_rate.py"
+        },
+        "A03": {
+          "status": "COMPLETE",
+          "script": "S02/A03_markup_evolution.py"
+        },
+        "A04": {
+          "status": "COMPLETE",
+          "script": "S02/A04_tax_incidence.py"
+        },
+        "A05": {
+          "status": "COMPLETE",
+          "script": "S02/A05_distribution_of_surplus.py"
+        },
+        "A06": {
+          "status": "COMPLETE",
+          "script": "S02/A06_financial_vs_nonfinancial.py"
+        },
+        "A07": {
+          "status": "COMPLETE",
+          "script": "S02/A07_growth_decomposition.py"
+        },
+        "O02": {
+          "status": "COMPLETE",
+          "output": [
+            "graham_numbers.csv",
+            "A01_sector_profit_rates.csv",
+            "A01_profit_rate_dispersion.csv",
+            "A02_secular_profit_rate.csv",
+            "A03_markup_evolution.csv",
+            "A04_tax_incidence.csv",
+            "A05_distribution_of_surplus.csv",
+            "A06_financial_vs_nonfinancial.csv",
+            "A07_growth_decomposition.csv"
+          ]
+        }
       }
     },
     "S03": {
@@ -84,13 +148,41 @@
       "description": "Investment drought, buyback economy, cash hoarding, leverage cycles, organic vs financial investment, intangible capital trends.",
       "status": "COMPLETE",
       "phases": {
-        "B01": {"status": "COMPLETE", "script": "S03/B01_investment_drought.py"},
-        "B02": {"status": "COMPLETE", "script": "S03/B02_buyback_economy.py"},
-        "B03": {"status": "COMPLETE", "script": "S03/B03_cash_hoarding.py"},
-        "B04": {"status": "COMPLETE", "script": "S03/B04_leverage_cycles.py"},
-        "B05": {"status": "COMPLETE", "script": "S03/B05_organic_vs_financial.py"},
-        "B06": {"status": "COMPLETE", "script": "S03/B06_intangible_capital.py"},
-        "O03": {"status": "COMPLETE", "output": ["B01_investment_drought.csv", "B02_buyback_economy.csv", "B03_cash_hoarding.csv", "B04_leverage_cycles.csv", "B05_organic_vs_financial.csv", "B06_intangible_capital.csv"]}
+        "B01": {
+          "status": "COMPLETE",
+          "script": "S03/B01_investment_drought.py"
+        },
+        "B02": {
+          "status": "COMPLETE",
+          "script": "S03/B02_buyback_economy.py"
+        },
+        "B03": {
+          "status": "COMPLETE",
+          "script": "S03/B03_cash_hoarding.py"
+        },
+        "B04": {
+          "status": "COMPLETE",
+          "script": "S03/B04_leverage_cycles.py"
+        },
+        "B05": {
+          "status": "COMPLETE",
+          "script": "S03/B05_organic_vs_financial.py"
+        },
+        "B06": {
+          "status": "COMPLETE",
+          "script": "S03/B06_intangible_capital.py"
+        },
+        "O03": {
+          "status": "COMPLETE",
+          "output": [
+            "B01_investment_drought.csv",
+            "B02_buyback_economy.csv",
+            "B03_cash_hoarding.csv",
+            "B04_leverage_cycles.csv",
+            "B05_organic_vs_financial.csv",
+            "B06_intangible_capital.csv"
+          ]
+        }
       }
     },
     "S04": {
@@ -98,14 +190,46 @@
       "description": "Concentration ratios, zombie firms, financialization metrics, firm size distribution, sectoral turbulence, working capital, labor cost proxy.",
       "status": "COMPLETE",
       "phases": {
-        "C01": {"status": "COMPLETE", "script": "S04/C01_concentration.py"},
-        "C02": {"status": "COMPLETE", "script": "S04/C02_zombie_firms.py"},
-        "C03": {"status": "COMPLETE", "script": "S04/C03_financialization.py"},
-        "C04": {"status": "COMPLETE", "script": "S04/C04_size_distribution.py"},
-        "C05": {"status": "COMPLETE", "script": "S04/C05_sectoral_turbulence.py"},
-        "C06": {"status": "COMPLETE", "script": "S04/C06_working_capital.py"},
-        "C07": {"status": "COMPLETE", "script": "S04/C07_labor_proxy.py"},
-        "O04": {"status": "COMPLETE", "output": ["C01_concentration.csv", "C02_zombie_firms.csv", "C03_financialization.csv", "C04_size_distribution.csv", "C05_sectoral_turbulence.csv", "C06_working_capital.csv", "C07_labor_proxy.csv"]}
+        "C01": {
+          "status": "COMPLETE",
+          "script": "S04/C01_concentration.py"
+        },
+        "C02": {
+          "status": "COMPLETE",
+          "script": "S04/C02_zombie_firms.py"
+        },
+        "C03": {
+          "status": "COMPLETE",
+          "script": "S04/C03_financialization.py"
+        },
+        "C04": {
+          "status": "COMPLETE",
+          "script": "S04/C04_size_distribution.py"
+        },
+        "C05": {
+          "status": "COMPLETE",
+          "script": "S04/C05_sectoral_turbulence.py"
+        },
+        "C06": {
+          "status": "COMPLETE",
+          "script": "S04/C06_working_capital.py"
+        },
+        "C07": {
+          "status": "COMPLETE",
+          "script": "S04/C07_labor_proxy.py"
+        },
+        "O04": {
+          "status": "COMPLETE",
+          "output": [
+            "C01_concentration.csv",
+            "C02_zombie_firms.csv",
+            "C03_financialization.csv",
+            "C04_size_distribution.csv",
+            "C05_sectoral_turbulence.csv",
+            "C06_working_capital.csv",
+            "C07_labor_proxy.csv"
+          ]
+        }
       }
     },
     "S05": {
@@ -113,28 +237,693 @@
       "description": "20 targeted analyses exploring interactions between profitability, structure, and accumulation: dispersion decomposition, zombie profiling, buyback-investment tradeoff, TCJA impact, superstar persistence, fragility index, accumulation regimes, and more.",
       "status": "COMPLETE",
       "phases": {
-        "D01": {"status": "COMPLETE", "script": "S05/D01_dispersion_decomposition.py"},
-        "D02": {"status": "COMPLETE", "script": "S05/D02_zombie_profiling.py"},
-        "D03": {"status": "COMPLETE", "script": "S05/D03_buyback_investment_tradeoff.py"},
-        "D04": {"status": "COMPLETE", "script": "S05/D04_tcja_windfall.py"},
-        "D05": {"status": "COMPLETE", "script": "S05/D05_zombies_and_rates.py"},
-        "D06": {"status": "COMPLETE", "script": "S05/D06_profit_vs_revenue_concentration.py"},
-        "D07": {"status": "COMPLETE", "script": "S05/D07_superstar_persistence.py"},
-        "D08": {"status": "COMPLETE", "script": "S05/D08_winner_take_all.py"},
-        "D09": {"status": "COMPLETE", "script": "S05/D09_micro_profit_share.py"},
-        "D10": {"status": "COMPLETE", "script": "S05/D10_capital_output_ratio.py"},
-        "D11": {"status": "COMPLETE", "script": "S05/D11_cycle_betas.py"},
-        "D12": {"status": "COMPLETE", "script": "S05/D12_crisis_recovery.py"},
-        "D13": {"status": "COMPLETE", "script": "S05/D13_sectoral_recomposition.py"},
-        "D14": {"status": "COMPLETE", "script": "S05/D14_rate_transmission.py"},
-        "D15": {"status": "COMPLETE", "script": "S05/D15_accumulation_regimes.py"},
-        "D16": {"status": "COMPLETE", "script": "S05/D16_self_financing.py"},
-        "D17": {"status": "COMPLETE", "script": "S05/D17_debt_funded_buybacks.py"},
-        "D18": {"status": "COMPLETE", "script": "S05/D18_asset_light.py"},
-        "D19": {"status": "COMPLETE", "script": "S05/D19_fragility_index.py"},
-        "D20": {"status": "COMPLETE", "script": "S05/D20_retained_earnings_erosion.py"},
-        "O05": {"status": "COMPLETE", "output": ["D01_dispersion_decomposition.csv", "D02_zombie_profiles.csv", "D02_zombie_dynamics.csv", "D03_buyback_investment.csv", "D04_tcja_destination.csv", "D05_zombies_rates.csv", "D06_concentration_comparison.csv", "D07_superstar_persistence.csv", "D08_winner_take_all.csv", "D09_micro_profit_share.csv", "D10_capital_output.csv", "D11_cycle_betas.csv", "D12_crisis_recovery.csv", "D13_sectoral_recomposition.csv", "D14_rate_transmission.csv", "D14_correlation_matrix.csv", "D15_accumulation_regimes.csv", "D16_self_financing.csv", "D17_debt_funded_buybacks.csv", "D18_asset_light.csv", "D19_fragility_index.csv", "D20_retained_earnings.csv"]}
+        "D01": {
+          "status": "COMPLETE",
+          "script": "S05/D01_dispersion_decomposition.py"
+        },
+        "D02": {
+          "status": "COMPLETE",
+          "script": "S05/D02_zombie_profiling.py"
+        },
+        "D03": {
+          "status": "COMPLETE",
+          "script": "S05/D03_buyback_investment_tradeoff.py"
+        },
+        "D04": {
+          "status": "COMPLETE",
+          "script": "S05/D04_tcja_windfall.py"
+        },
+        "D05": {
+          "status": "COMPLETE",
+          "script": "S05/D05_zombies_and_rates.py"
+        },
+        "D06": {
+          "status": "COMPLETE",
+          "script": "S05/D06_profit_vs_revenue_concentration.py"
+        },
+        "D07": {
+          "status": "COMPLETE",
+          "script": "S05/D07_superstar_persistence.py"
+        },
+        "D08": {
+          "status": "COMPLETE",
+          "script": "S05/D08_winner_take_all.py"
+        },
+        "D09": {
+          "status": "COMPLETE",
+          "script": "S05/D09_micro_profit_share.py"
+        },
+        "D10": {
+          "status": "COMPLETE",
+          "script": "S05/D10_capital_output_ratio.py"
+        },
+        "D11": {
+          "status": "COMPLETE",
+          "script": "S05/D11_cycle_betas.py"
+        },
+        "D12": {
+          "status": "COMPLETE",
+          "script": "S05/D12_crisis_recovery.py"
+        },
+        "D13": {
+          "status": "COMPLETE",
+          "script": "S05/D13_sectoral_recomposition.py"
+        },
+        "D14": {
+          "status": "COMPLETE",
+          "script": "S05/D14_rate_transmission.py"
+        },
+        "D15": {
+          "status": "COMPLETE",
+          "script": "S05/D15_accumulation_regimes.py"
+        },
+        "D16": {
+          "status": "COMPLETE",
+          "script": "S05/D16_self_financing.py"
+        },
+        "D17": {
+          "status": "COMPLETE",
+          "script": "S05/D17_debt_funded_buybacks.py"
+        },
+        "D18": {
+          "status": "COMPLETE",
+          "script": "S05/D18_asset_light.py"
+        },
+        "D19": {
+          "status": "COMPLETE",
+          "script": "S05/D19_fragility_index.py"
+        },
+        "D20": {
+          "status": "COMPLETE",
+          "script": "S05/D20_retained_earnings_erosion.py"
+        },
+        "O05": {
+          "status": "COMPLETE",
+          "output": [
+            "D01_dispersion_decomposition.csv",
+            "D02_zombie_profiles.csv",
+            "D02_zombie_dynamics.csv",
+            "D03_buyback_investment.csv",
+            "D04_tcja_destination.csv",
+            "D05_zombies_rates.csv",
+            "D06_concentration_comparison.csv",
+            "D07_superstar_persistence.csv",
+            "D08_winner_take_all.csv",
+            "D09_micro_profit_share.csv",
+            "D10_capital_output.csv",
+            "D11_cycle_betas.csv",
+            "D12_crisis_recovery.csv",
+            "D13_sectoral_recomposition.csv",
+            "D14_rate_transmission.csv",
+            "D14_correlation_matrix.csv",
+            "D15_accumulation_regimes.csv",
+            "D16_self_financing.csv",
+            "D17_debt_funded_buybacks.csv",
+            "D18_asset_light.csv",
+            "D19_fragility_index.csv",
+            "D20_retained_earnings.csv"
+          ]
+        }
       }
+    },
+    "S06": {
+      "name": "Figure scripts (F01-F22) for S02, S03, S04 and S10 outputs",
+      "status": "BUILT",
+      "scripts": [
+        "S06/F01_profit_rate_dispersion.py",
+        "S06/F02_secular_profit_rate.py",
+        "S06/F03_buyback_vs_capex.py",
+        "S06/F04_investment_drought.py",
+        "S06/F05_zombie_firms.py",
+        "S06/F06_concentration.py",
+        "S06/F07_tcja_windfall.py",
+        "S06/F08_size_inequality.py",
+        "S06/F17_fcf_quality.py",
+        "S06/F18_capex_anatomy.py",
+        "S06/F19_debt_landscape.py",
+        "S06/F20_wacc_decomposition.py",
+        "S06/F21_credit_spread.py",
+        "S06/F22_mec_schedule.py",
+        "S06/style.py"
+      ],
+      "inputs": [
+        "S02/data/A01_profit_rate_dispersion.csv",
+        "S02/data/A02_secular_profit_rate.csv",
+        "S02/data/A04_tax_incidence.csv",
+        "S03/data/B01_investment_drought.csv",
+        "S03/data/B02_buyback_economy.csv",
+        "S04/data/C01_concentration.csv",
+        "S04/data/C02_zombie_firms.csv",
+        "S04/data/C04_size_distribution.csv",
+        "S10/data/F01_fcf_quality.csv",
+        "S10/data/F02_capex_anatomy.csv",
+        "S10/data/F03_debt_structure.csv",
+        "S10/data/F04_wacc.csv",
+        "S10/data/F05_debt_market.csv",
+        "S10/data/F06_mec_* (F22 via path variables)"
+      ],
+      "outputs": "figures:14",
+      "last_run_date": "2026-05-11",
+      "note": "figures only; F09-F16 absent; style.py is a shared helper; F22 output figure F22_mec_schedule.png present"
+    },
+    "S07": {
+      "name": "Supplementary loaders: employees, monthly prices and betas, Treasury yields, patents, executive pay, 13F holdings, BLS employment, segments",
+      "status": "BUILT",
+      "scripts": [
+        "S07/L07g_employees_dei.py",
+        "S07/L07h_monthly_prices.py",
+        "S07/L07i_treasury_yields.py",
+        "S07/L07m_patents.py",
+        "S07/L07n_exec_comp.py",
+        "S07/L07o_13f_holdings.py",
+        "S07/L07p_bls_employment.py",
+        "S07/L07q_10k_segments.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base.parquet",
+        "S01/data/graham_base_clean.parquet",
+        "DATA_ROOT/XBRL_SUPERDATABASE/DATA/companyfacts.zip",
+        "DATA_ROOT/SEC_13F_DATA/DATA",
+        "DATA_ROOT/BLS/data",
+        "DATA_ROOT/FRED/data"
+      ],
+      "outputs": "data:11",
+      "last_run_date": "2026-05-12",
+      "note": "L07m patents output (patent_counts.parquet) not on disk though S21 reads it"
+    },
+    "S08": {
+      "name": "Firm financial analytics: DuPont, cash conversion, Altman Z-score, survival, transition matrices, panel regressions",
+      "status": "BUILT",
+      "scripts": [
+        "S08/E01_dupont_decomposition.py",
+        "S08/E02_cash_conversion.py",
+        "S08/E03_altman_zscore.py",
+        "S08/E04_survival_analysis.py",
+        "S08/E05_transition_matrices.py",
+        "S08/E06_panel_regressions.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base.parquet"
+      ],
+      "outputs": "data:8",
+      "last_run_date": "2026-05-11",
+      "note": "S10 F05 expects S08/data/E03_altman_firm_scores.csv which is not on disk"
+    },
+    "S09": {
+      "name": "(no scripts or documentation; folder empty)",
+      "status": "EMPTY",
+      "scripts": [],
+      "inputs": [],
+      "outputs": "",
+      "last_run_date": "",
+      "note": "folder exists but is empty: no scripts and no outputs; S09 is not mentioned in PROGRESS_LOG.md; title not determinable"
+    },
+    "S10": {
+      "name": "Cash flow, capex, debt structure, cost of capital (WACC) and marginal efficiency of capital",
+      "status": "BUILT",
+      "scripts": [
+        "S10/F01_fcf_quality.py",
+        "S10/F02_capex_anatomy.py",
+        "S10/F03_debt_structure.py",
+        "S10/F04_cost_of_capital.py",
+        "S10/F04b_wacc_monthly_beta.py",
+        "S10/F05_cost_of_debt_market.py",
+        "S10/F06_marginal_efficiency.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base.parquet",
+        "S07/data/firm_betas_monthly.parquet",
+        "S10/data/F03_firm_debt.csv",
+        "S10/data/F04_firm_wacc.csv",
+        "S08/data/E03_altman_firm_scores.csv"
+      ],
+      "outputs": "data:17",
+      "last_run_date": "2026-05-11",
+      "note": "depends on S01 and S07 betas; F05 optionally reads S08 file not on disk"
+    },
+    "S11": {
+      "name": "Synthesis: hollow corporation, zombie survival, Shaikh real competition, inequality decomposition",
+      "status": "BUILT",
+      "scripts": [
+        "S11/G01_hollow_corporation.py",
+        "S11/G02_zombie_survival.py",
+        "S11/G03_real_competition.py",
+        "S11/G04_inequality_decomposition.py",
+        "S11/G05_shaikh_equalization_formal.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base.parquet",
+        "S10/data/F01_firm_fcf.csv",
+        "S10/data/F06_mec_schedule.csv",
+        "S10/data/F04_wacc.csv",
+        "S12/data/H01_exit_classification.csv"
+      ],
+      "outputs": "data:9",
+      "last_run_date": "2026-05-11",
+      "note": "depends on S10 and S12 outputs"
+    },
+    "S12": {
+      "name": "Corporate genealogy, geographic concentration, SIC migration, auditor quality",
+      "status": "BUILT",
+      "scripts": [
+        "S12/H01_corporate_genealogy.py",
+        "S12/H02_geographic_concentration.py",
+        "S12/H03_sic_migration.py",
+        "S12/H04_auditor_quality.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base.parquet",
+        "S17/data/ffiec_bank_panel.parquet",
+        "DATA_ROOT/XBRL_SUPERDATABASE/DATA/exports/company_registry.csv",
+        "DATA_ROOT/XBRL_SUPERDATABASE/DATA/companyfacts.zip",
+        "S10/data/F01_firm_fcf.csv"
+      ],
+      "outputs": "data:6",
+      "last_run_date": "2026-05-11",
+      "note": "H02 output (state panel) present; depends on S10 and S17"
+    },
+    "S13": {
+      "name": "Implied labor share from SGA and stock-based compensation",
+      "status": "BUILT",
+      "scripts": [
+        "S13/H06_labor_share.py",
+        "S13/H07_equity_compensation.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base.parquet"
+      ],
+      "outputs": "data:2",
+      "last_run_date": "2026-05-11",
+      "note": "H05 not present"
+    },
+    "S14": {
+      "name": "Financial fragility: Minsky FII, interest-rate stress test, sectoral contagion, endogenous-money Minsky",
+      "status": "BUILT",
+      "scripts": [
+        "S14/H08_minsky_fii.py",
+        "S14/H09_rate_stress_test.py",
+        "S14/H10_contagion_io.py",
+        "S14/H11_minsky_endogenous.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base.parquet",
+        "S01/data/graham_base_clean.parquet",
+        "S01/data/fred_macro.parquet",
+        "S10/data/F03_firm_debt.csv",
+        "S17/data/ffiec_full_panel.parquet",
+        "S14/data/H08_minsky_fii.csv",
+        "DATA_ROOT/FED_H8_DATA/DATA/sector_snapshot.csv"
+      ],
+      "outputs": "data:6",
+      "last_run_date": "2026-05-11",
+      "note": "depends on S10 and S17"
+    },
+    "S15": {
+      "name": "Investment: total investment (capex plus R&D), goodwill and acquisitions, self-financing, lease-adjusted leverage",
+      "status": "BUILT",
+      "scripts": [
+        "S15/H11_total_investment.py",
+        "S15/H12_goodwill_acquisitions.py",
+        "S15/H13_self_financing_capacity.py",
+        "S15/H14_lease_adjusted_leverage.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base.parquet",
+        "S10/data/F04_firm_wacc.csv"
+      ],
+      "outputs": "data:6",
+      "last_run_date": "2026-05-11",
+      "note": "script H11_total_investment shares the H11 prefix with S14"
+    },
+    "S16": {
+      "name": "Competition: monopsony power, profit persistence by concentration, markup cyclicality",
+      "status": "BUILT",
+      "scripts": [
+        "S16/H15_monopsony_power.py",
+        "S16/H16_competition_persistence.py",
+        "S16/H17_markup_cyclicality.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base.parquet",
+        "S04/data/C01_concentration.csv",
+        "S02/data/A03_markup_evolution.csv",
+        "S01/data/fred_macro.parquet"
+      ],
+      "outputs": "data:3",
+      "last_run_date": "2026-05-11",
+      "note": "depends on S02 and S04 outputs"
+    },
+    "S17": {
+      "name": "Banking data: FFIEC call reports, international (BIS/OECD) benchmarks, FDIC-CIK crosswalk",
+      "status": "BUILT",
+      "scripts": [
+        "S17/L07j_ffiec_deep.py",
+        "S17/L07k_ffiec_bulk.py",
+        "S17/L07l_international_comparison.py",
+        "S17/L07r_fdic_cik_crosswalk.py"
+      ],
+      "inputs": [
+        "DATA_ROOT/FFIEC_CALL_REPORTS_DATA/DATA",
+        "DATA_ROOT/XBRL_SUPERDATABASE/DATA/reference/unified_bank_crosswalk.csv",
+        "DATA_ROOT/BIS_DATA/DATA",
+        "DATA_ROOT/OECD_BANKING",
+        "S01/data/graham_base_clean.parquet",
+        "S17/data/ffiec_full_panel.parquet"
+      ],
+      "outputs": "data:5",
+      "last_run_date": "2026-05-12",
+      "note": ""
+    },
+    "S18": {
+      "name": "Macro mapping: panel to GDP, Z.1 flow of funds, BEA fixed assets, NIPA reference series",
+      "status": "BUILT",
+      "scripts": [
+        "S18/M01_panel_to_gdp.py",
+        "S18/M02_flow_of_funds.py",
+        "S18/M03_fixed_assets.py",
+        "S18/M07_fetch_nipa_series.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base.parquet",
+        "S01/data/graham_base_clean.parquet",
+        "S01/data/fred_macro.parquet",
+        "S18/data/M07_nipa_reference.parquet",
+        "DATA_ROOT/BEA/data"
+      ],
+      "outputs": "data:7",
+      "last_run_date": "2026-05-12",
+      "note": "M02 reads FRED Z.1 files via a loop variable; exact file names not resolved from grep"
+    },
+    "S19": {
+      "name": "Formal econometrics: Arellano-Bond GMM, buyback IV, structural VAR, competing risks, quantile regression, regime switching",
+      "status": "BUILT",
+      "scripts": [
+        "S19/R01_arellano_bond.py",
+        "S19/R02_buyback_iv.py",
+        "S19/R03_structural_var.py",
+        "S19/R04_competing_risks.py",
+        "S19/R05_quantile_regression.py",
+        "S19/R06_regime_switching.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base_clean.parquet",
+        "S01/data/fred_macro.parquet",
+        "S12/data/H01_exit_classification.csv"
+      ],
+      "outputs": "data:13",
+      "last_run_date": "2026-05-12",
+      "note": "depends on S12 exit classification"
+    },
+    "S20": {
+      "name": "Theory tests: Kalecki profit equation, Goodwin cycles, regulating capital, Marxian categories",
+      "status": "BUILT",
+      "scripts": [
+        "S20/T01_kalecki_profit_equation.py",
+        "S20/T02_goodwin_cycles.py",
+        "S20/T04_price_of_production.py",
+        "S20/T05_rate_of_exploitation.py",
+        "S20/T06_regulating_capital.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base.parquet",
+        "S01/data/graham_base_clean.parquet",
+        "S01/data/fred_macro.parquet",
+        "S18/data/M07_nipa_reference.parquet"
+      ],
+      "outputs": "data:11",
+      "last_run_date": "2026-05-12",
+      "note": "T03 not present"
+    },
+    "S21": {
+      "name": "Ownership-profitability nexus (common ownership test)",
+      "status": "BUILT",
+      "scripts": [
+        "S21/J01_ownership_nexus.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base_clean.parquet",
+        "S07/data/institutional_holdings.parquet",
+        "S07/data/patent_counts.parquet"
+      ],
+      "outputs": "data:2",
+      "last_run_date": "2026-05-11",
+      "note": "patent_counts.parquet not on disk in S07/data"
+    },
+    "S22": {
+      "name": "SIC 4-digit industry panel and industry concentration dynamics",
+      "status": "BUILT",
+      "scripts": [
+        "S22/K01_industry_panel.py",
+        "S22/K02_industry_concentration.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base_clean.parquet",
+        "S22/data/K01_industry_panel.csv"
+      ],
+      "outputs": "data:5",
+      "last_run_date": "2026-05-12",
+      "note": "K01 output feeds S23 S26 S29"
+    },
+    "S23": {
+      "name": "TFP estimation (Levinsohn-Petrin), TFP vs market power decomposition, firm age lifecycle",
+      "status": "BUILT",
+      "scripts": [
+        "S23/P01_levinsohn_petrin.py",
+        "S23/P02_tfp_decomposition.py",
+        "S23/P03_firm_age_lifecycle.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base_clean.parquet",
+        "S23/data/P01_firm_tfp.csv",
+        "S23/data/P01_production_params.csv",
+        "S22/data/K01_industry_panel.csv"
+      ],
+      "outputs": "data:7",
+      "last_run_date": "2026-05-12",
+      "note": "depends on S22"
+    },
+    "S24": {
+      "name": "Earnings quality (Beneish M-score), debt maturity and rollover risk, stochastic frontier",
+      "status": "BUILT",
+      "scripts": [
+        "S24/Q01_earnings_quality.py",
+        "S24/Q02_debt_maturity.py",
+        "S24/Q03_stochastic_frontier.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base_clean.parquet"
+      ],
+      "outputs": "data:6",
+      "last_run_date": "2026-05-12",
+      "note": ""
+    },
+    "S25": {
+      "name": "China shock at firm level, credit spreads and inversion signal, panel-derived recession dating",
+      "status": "BUILT",
+      "scripts": [
+        "S25/W01_china_shock.py",
+        "S25/W03_credit_term_structure.py",
+        "S25/W04_nber_endogenous.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base_clean.parquet",
+        "S01/data/fred_macro.parquet",
+        "S07/data/treasury_yields.parquet",
+        "DATA_ROOT/FRED/data/*trade*"
+      ],
+      "outputs": "data:7",
+      "last_run_date": "2026-05-12",
+      "note": "W02 not present"
+    },
+    "S26": {
+      "name": "Causal designs: TCJA difference-in-differences, regression discontinuity at zombie threshold, Bartik instrument",
+      "status": "BUILT",
+      "scripts": [
+        "S26/X01_did_tcja.py",
+        "S26/X02_rd_zombie_threshold.py",
+        "S26/X03_bartik_concentration.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base_clean.parquet",
+        "S22/data/K01_industry_panel.csv"
+      ],
+      "outputs": "data:7",
+      "last_run_date": "2026-05-12",
+      "note": ""
+    },
+    "S27": {
+      "name": "Diebold-Yilmaz spillover (contagion) network",
+      "status": "BUILT",
+      "scripts": [
+        "S27/Y01_contagion_network.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base_clean.parquet"
+      ],
+      "outputs": "data:3",
+      "last_run_date": "2026-05-12",
+      "note": ""
+    },
+    "S28": {
+      "name": "Distribution dynamics, conditional quantile treatment effects, finite mixture, copula tail dependence",
+      "status": "BUILT",
+      "scripts": [
+        "S28/D01_distribution_dynamics.py",
+        "S28/D02_cqte.py",
+        "S28/D03_finite_mixture.py",
+        "S28/D04_copula_dependence.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base_clean.parquet"
+      ],
+      "outputs": "data:8",
+      "last_run_date": "2026-05-12",
+      "note": ""
+    },
+    "S29": {
+      "name": "Lobbying proxy, antitrust events, union density and profit share, political connections",
+      "status": "BUILT",
+      "scripts": [
+        "S29/L01_lobbying.py",
+        "S29/L02_antitrust.py",
+        "S29/L03_union_density.py",
+        "S29/L04_political_connections.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base_clean.parquet",
+        "S22/data/K01_industry_panel.csv",
+        "DATA_ROOT/FRED/data"
+      ],
+      "outputs": "data:8",
+      "last_run_date": "2026-05-12",
+      "note": "depends on S22"
+    },
+    "S30": {
+      "name": "Correlated random effects, panel threshold, Bayesian VAR, wild cluster bootstrap",
+      "status": "BUILT",
+      "scripts": [
+        "S30/R01_correlated_re.py",
+        "S30/R02_panel_threshold.py",
+        "S30/R03_bayesian_var.py",
+        "S30/R04_wild_bootstrap.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base_clean.parquet",
+        "S01/data/fred_macro.parquet",
+        "S19/data/R03_aggregate_series.csv"
+      ],
+      "outputs": "data:6",
+      "last_run_date": "2026-05-12",
+      "note": "depends on S19 aggregate series"
+    },
+    "S31": {
+      "name": "Input-output linkages, gross-output TFP, Melitz-Polanec decomposition, demand regime, marginal profit rate",
+      "status": "BUILT",
+      "scripts": [
+        "S31/M01_io_linkages.py",
+        "S31/M02_gross_output_tfp.py",
+        "S31/M03_secular_stagnation.py",
+        "S31/M04_demand_regime.py",
+        "S31/M05_marginal_profit_rate.py"
+      ],
+      "inputs": [
+        "S01/data/graham_base_clean.parquet",
+        "S01/data/fred_macro.parquet",
+        "WACC csv via variable wacc_path (not resolved)"
+      ],
+      "outputs": "data:10",
+      "last_run_date": "2026-05-12",
+      "note": "M05 WACC input path not resolved from grep"
+    },
+    "S32": {
+      "name": "Investment Style Taxonomy",
+      "status": "BUILT",
+      "scripts": [
+        "S32/A01_style_prevalence.py",
+        "S32/A02_style_forward_returns.py",
+        "S32/A03_style_regime_conditional.py",
+        "S32/A04_style_overlap_matrix.py",
+        "S32/A05_style_transitions.py",
+        "S32/L01_style_signatures.py"
+      ],
+      "inputs": [
+        "DATA_ROOT/graham_base.parquet",
+        "S32/data/firm_year_styles.parquet",
+        "S32/L02_style_definitions.yaml"
+      ],
+      "outputs": "data:8",
+      "last_run_date": "2026-05-16",
+      "note": "PROGRESS_LOG says 7 scripts; folder has 6 .py plus the YAML definitions file; panel read from DATA_ROOT root not S01"
+    },
+    "S33": {
+      "name": "Lifecycle Classification",
+      "status": "BUILT",
+      "scripts": [
+        "S33/A01_stage_distribution.py",
+        "S33/A02_stage_durations.py",
+        "S33/A03_stage_returns.py",
+        "S33/L01_dickinson_stage.py",
+        "S33/L02_re_te_bin.py",
+        "S33/L03_composite_lifecycle.py"
+      ],
+      "inputs": [
+        "DATA_ROOT/graham_base.parquet",
+        "S33/data/lifecycle_composite.parquet",
+        "S33/data/dickinson_stages.parquet",
+        "S33/data/re_te_bins.parquet"
+      ],
+      "outputs": "data:8",
+      "last_run_date": "2026-05-16",
+      "note": "panel read from DATA_ROOT root not S01"
+    },
+    "S34": {
+      "name": "Industry Trajectory Atlas",
+      "status": "BUILT",
+      "scripts": [
+        "S34/A01_energy_atlas.py",
+        "S34/A02_tech_atlas.py",
+        "S34/A03_pharma_atlas.py",
+        "S34/A04_consumer_atlas.py",
+        "S34/A05_archetype_survival.py",
+        "S34/A06_archetype_returns.py",
+        "S34/L01_trajectory_features.py",
+        "S34/L02_industry_partition.py",
+        "S34/M01_trajectory_clustering.py",
+        "S34/M02_archetype_naming.py",
+        "S34/_atlas_utils.py"
+      ],
+      "inputs": [
+        "DATA_ROOT/graham_base.parquet",
+        "S34/data/trajectory_features.parquet",
+        "S34/data/industry_groups.csv",
+        "S34/data/cluster_centroids.csv",
+        "S34/data/industry_archetypes.parquet"
+      ],
+      "outputs": "data:16;figures:4",
+      "last_run_date": "2026-05-16",
+      "note": "_atlas_utils.py is a shared helper used by the four atlas scripts"
+    },
+    "S35": {
+      "name": "Synthesis & Front-End",
+      "status": "BUILT",
+      "scripts": [
+        "S35/G01_firm_biography.py",
+        "S35/G02_style_migration_sankey.py",
+        "S35/G03_archetype_report_cards.py",
+        "S35/G04_backtest_engine.py"
+      ],
+      "inputs": [
+        "DATA_ROOT/graham_base.parquet",
+        "S32/data/firm_year_styles.parquet",
+        "S33/data/lifecycle_composite.parquet",
+        "S34/data/industry_archetypes.parquet",
+        "S34/data/archetype_names.csv",
+        "S34/data/A05_archetype_survival.csv",
+        "S34/data/A06_archetype_returns.csv"
+      ],
+      "outputs": "data:14;figures:4",
+      "last_run_date": "2026-05-16",
+      "note": "depends on S32 S33 S34; data count includes biographies and report_cards subfolders"
     }
   }
 }
