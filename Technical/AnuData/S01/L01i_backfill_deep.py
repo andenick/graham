@@ -250,32 +250,34 @@ def run():
         new_rows = new_rows[df.columns]
         df = pd.concat([df, new_rows], ignore_index=True)
         print(f"  Added {len(new_rows):,} new rows from {len(new_ciks):,} new firms")
-    else:
-        # Add new rows for existing firms with new year observations
-        existing_pairs = set(zip(df["cik"], df["fiscal_year"]))
-        add_rows = new_data[
-            ~new_data.apply(lambda r: (r["cik"], r["fiscal_year"]) in existing_pairs, axis=1)
-        ].copy()
 
-        if not add_rows.empty:
-            add_rows["fiscal_period"] = "FY"
-            if not sectors.empty:
-                add_rows = add_rows.merge(sectors, on="cik", how="left")
-                # Fill sector from existing panel data for this CIK
-                cik_sectors = df.drop_duplicates("cik")[["cik", "sector", "industry"]]
-                for col in ["sector", "industry"]:
-                    if col in add_rows.columns:
-                        add_rows[col] = add_rows[col].fillna(
-                            add_rows["cik"].map(cik_sectors.set_index("cik")[col])
-                        )
+    # Add new rows for existing firms with new year observations.
+    # This runs whether or not new firms were found above: it used to sit in an
+    # `else` branch, so finding even one new firm skipped it.
+    existing_pairs = set(zip(df["cik"], df["fiscal_year"]))
+    add_rows = new_data[
+        ~new_data.apply(lambda r: (r["cik"], r["fiscal_year"]) in existing_pairs, axis=1)
+    ].copy()
 
-            for col in df.columns:
-                if col not in add_rows.columns:
-                    add_rows[col] = np.nan
+    if not add_rows.empty:
+        add_rows["fiscal_period"] = "FY"
+        if not sectors.empty:
+            add_rows = add_rows.merge(sectors, on="cik", how="left")
+            # Fill sector from existing panel data for this CIK
+            cik_sectors = df.drop_duplicates("cik")[["cik", "sector", "industry"]]
+            for col in ["sector", "industry"]:
+                if col in add_rows.columns:
+                    add_rows[col] = add_rows[col].fillna(
+                        add_rows["cik"].map(cik_sectors.set_index("cik")[col])
+                    )
 
-            add_rows = add_rows[df.columns]
-            df = pd.concat([df, add_rows], ignore_index=True)
-            print(f"  Added {len(add_rows):,} new firm-year rows for existing firms")
+        for col in df.columns:
+            if col not in add_rows.columns:
+                add_rows[col] = np.nan
+
+        add_rows = add_rows[df.columns]
+        df = pd.concat([df, add_rows], ignore_index=True)
+        print(f"  Added {len(add_rows):,} new firm-year rows for existing firms")
 
     # --- Recompute derived ratios ---
     print("\n--- Recomputing derived ratios for enriched rows ---")
