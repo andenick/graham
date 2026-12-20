@@ -9,9 +9,9 @@ Generates DATA_DICTIONARY.md.
 Outputs/ is gitignored and is not present in a fresh clone — this script
 creates it.
 
-Scope note: STUDY_MAP below covers S01-S17 only. Studies S18-S35 are NOT
-collected by this script; read their outputs from each study's local data/
-directory instead.
+Scope: STUDY_MAP below covers every study folder with outputs, S01-S35
+(S09 is an empty folder). It also writes Outputs/data/EXPORT_MANIFEST.csv
+with the row count and SHA-256 of every exported data file.
 """
 
 import shutil
@@ -41,6 +41,25 @@ STUDY_MAP = {
     "S15": ("S15_investment", None),
     "S16": ("S16_competition", None),
     "S17": ("S17_data_acquisition", None),
+    "S07": ("S07_supplementary_loaders", None),
+    "S18": ("S18_macro_mapping", None),
+    "S19": ("S19_econometrics", None),
+    "S20": ("S20_theory_tests", None),
+    "S21": ("S21_ownership", None),
+    "S22": ("S22_industry_panel", None),
+    "S23": ("S23_tfp_lifecycle", None),
+    "S24": ("S24_earnings_quality", None),
+    "S25": ("S25_shocks_and_signals", None),
+    "S26": ("S26_causal_designs", None),
+    "S27": ("S27_spillover_network", None),
+    "S28": ("S28_distribution_dynamics", None),
+    "S29": ("S29_political_economy", None),
+    "S30": ("S30_panel_methods", None),
+    "S31": ("S31_input_output", None),
+    "S32": ("S32_style_taxonomy", None),
+    "S33": ("S33_lifecycle", None),
+    "S34": ("S34_industry_atlas", None),
+    "S35": ("S35_synthesis", None),
 }
 
 
@@ -169,6 +188,25 @@ def generate_data_dictionary():
     print(f"  Generated: {dict_path}")
 
 
+def write_manifest():
+    """Write Outputs/data/EXPORT_MANIFEST.csv: path, rows, sha256 for every data file."""
+    import hashlib
+    data_dir = OUTPUTS / "data"
+    records = []
+    for f in sorted(p for p in data_dir.rglob("*") if p.is_file() and p.name != "EXPORT_MANIFEST.csv"):
+        digest = hashlib.sha256(f.read_bytes()).hexdigest()
+        if f.suffix == ".parquet":
+            rows = len(pd.read_parquet(f))
+        elif f.suffix == ".csv":
+            with open(f, encoding="utf-8", errors="replace") as fh:
+                rows = sum(1 for _ in fh) - 1
+        else:
+            rows = ""
+        records.append({"path": f.relative_to(data_dir).as_posix(), "rows": rows, "sha256": digest})
+    pd.DataFrame(records).to_csv(data_dir / "EXPORT_MANIFEST.csv", index=False)
+    print(f"  Manifest: {len(records)} files")
+
+
 def run():
     print("=" * 50)
     print("Exporting Graham outputs")
@@ -186,6 +224,9 @@ def run():
 
     print("\n3. Generating data dictionary ...")
     generate_data_dictionary()
+
+    print("\n4. Writing export manifest ...")
+    write_manifest()
 
     print("\nDone. Outputs at:", OUTPUTS)
 
