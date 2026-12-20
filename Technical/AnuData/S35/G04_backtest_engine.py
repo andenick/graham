@@ -7,12 +7,25 @@ at the end of fiscal year t, hold all firms tagged with that style; held for
 1 year; rebalance.
 
 Compute portfolio cumulative return vs equal-weighted market benchmark over
-the panel period. Survivor-biased (no delisting returns), use as relative
-ranking, not absolute performance.
+the panel period.
+
+Delisting correction (added 2026-12-19). A firm held at the end of fiscal year
+t with no price at t+1 used to drop out of the portfolio, which biases returns
+up (survivorship). When `data/exits_edgar.parquet` (built by L02_exit_index.py
+from SEC EDGAR filings) shows the firm leaving in calendar year t or t+1, the
+holding gets a proxy return instead:
+  merger                               ->   0%  (exit at the last price)
+  exchange_delisting / deregistration  -> -30%  (Shumway 1997, performance
+                                                 delistings on NYSE/AMEX)
+These are estimates, not CRSP delisting returns, and every such return is
+flagged proxy=True. Firms with no exit filing still drop out. The summary is
+written with and without the correction so the two rankings can be compared.
 
 Output:
-  data/G04_portfolio_returns.csv (year x style x portfolio_return)
-  data/G04_portfolio_summary.csv (style x CAGR, Sharpe, max drawdown)
+  data/G04_portfolio_returns.csv (year x style x portfolio_return; corrected)
+  data/G04_portfolio_summary.csv (style x CAGR, Sharpe, max drawdown; corrected)
+  data/G04_portfolio_summary_uncorrected.csv (same, without the correction)
+  data/G04_delisting_proxy_returns.csv (each proxy return applied)
   figures/G04_cumulative_returns.png
 """
 
@@ -41,41 +54,35 @@ panel["cik"] = panel["cik"].astype(str)
 panel = panel.sort_values(["cik", "fiscal_year"])
 panel["close_next"] = panel.groupby("cik")["close_price"].shift(-1)
 panel["fwd_ret"] = (panel["close_next"] / panel["close_price"] - 1).clip(-0.95, 3.0)
+panel["fwd_ret_uncorrected"] = panel["fwd_ret"]
+panel["proxy"] = False
 
-merged = styles.merge(panel[["cik", "fiscal_year", "fwd_ret"]],
+# Delisting correction (see docstring)
+EXITS = DATA_DIR / "exits_edgar.parquet"
+PROXY_RETURN = {"merger": 0.0, "exchange_delisting": -0.30, "deregistration": -0.30}
+if EXITS.exists():
+    exits = pd.read_parquet(EXITS)[["cik", "exit_date", "exit_reason"]]
+    exits["cik"] = exits["cik"].astype(str)
+    exits["exit_year"] = pd.to_datetime(exits["exit_date"]).dt.year
+    last_row = panel.groupby("cik")["fiscal_year"].transform("max") == panel["fiscal_year"]
+    gap = panel["close_next"].isna() & last_row
+    cand = panel[gap].reset_index().merge(exits, on="cik", how="inner")
+    cand = cand[cand["exit_year"].between(cand["fiscal_year"], cand["fiscal_year"] + 1)
+                & cand["exit_reason"].isin(list(PROXY_RETURN))]
+    panel.loc[cand["index"], "fwd_ret"] = cand["exit_reason"].map(PROXY_RETURN).values
+    panel.loc[cand["index"], "proxy"] = True
+    cand[["cik", "fiscal_year", "exit_date", "exit_reason"]].assign(
+        proxy_return=cand["exit_reason"].map(PROXY_RETURN).values, proxy=True
+    ).to_csv(DATA_DIR / "G04_delisting_proxy_returns.csv", index=False)
+    print(f"[G04] Delisting proxy returns applied: {len(cand):,} firm-years")
+else:
+    print("[G04] exits_edgar.parquet not found: no delisting correction (survivor-biased)")
+
+merged = styles.merge(panel[["cik", "fiscal_year", "fwd_ret", "fwd_ret_uncorrected"]],
                      on=["cik", "fiscal_year"], how="left")
 
 flag_cols = [c for c in styles.columns if c.startswith("style_")]
 years = sorted(merged.fiscal_year.unique())
-
-# Market benchmark = equal-weight all firms with valid fwd return
-market_records = []
-for y in years:
-    sub = merged[(merged.fiscal_year == y) & merged.fwd_ret.notna()]
-    if len(sub) >= 30:
-        market_records.append({"year": y, "ret": sub["fwd_ret"].mean()})
-market = pd.DataFrame(market_records)
-
-# Portfolios
-records = []
-for col in flag_cols:
-    for y in years:
-        sub = merged[(merged.fiscal_year == y)
-                    & merged[col].fillna(0).astype(bool)
-                    & merged.fwd_ret.notna()]
-        if len(sub) < 10:
-            continue
-        records.append({
-            "style": col.replace("style_", ""),
-            "year": int(y),
-            "n_holdings": len(sub),
-            "portfolio_return": sub["fwd_ret"].mean(),
-        })
-
-port = pd.DataFrame(records)
-port = port.merge(market.rename(columns={"ret": "market_return"}), on="year", how="left")
-port["excess"] = port["portfolio_return"] - port["market_return"]
-port.to_csv(DATA_DIR / "G04_portfolio_returns.csv", index=False)
 
 
 def metrics(returns: pd.Series) -> dict:
@@ -90,23 +97,59 @@ def metrics(returns: pd.Series) -> dict:
     return {"cagr": cagr, "sharpe": sharpe, "max_dd": max_dd, "n": n}
 
 
-# Portfolio summary
-records = []
-for style, sub in port.groupby("style"):
-    sub = sub.sort_values("year")
-    m = metrics(sub["portfolio_return"])
-    me = metrics(sub["excess"])
-    records.append({
-        "style": style,
-        "n_years": m["n"],
-        "cagr": m["cagr"],
-        "cagr_excess": me["cagr"],
-        "sharpe": m["sharpe"],
-        "max_dd": m["max_dd"],
-        "mean_holdings": sub["n_holdings"].mean(),
-    })
+def backtest(ret_col: str):
+    """Equal-weight style portfolios and market benchmark on one return column."""
+    # Market benchmark = equal-weight all firms with valid fwd return
+    market_records = []
+    for y in years:
+        sub = merged[(merged.fiscal_year == y) & merged[ret_col].notna()]
+        if len(sub) >= 30:
+            market_records.append({"year": y, "ret": sub[ret_col].mean()})
+    market = pd.DataFrame(market_records)
 
-summary = pd.DataFrame(records).sort_values("cagr", ascending=False)
+    # Portfolios
+    records = []
+    for col in flag_cols:
+        for y in years:
+            sub = merged[(merged.fiscal_year == y)
+                        & merged[col].fillna(0).astype(bool)
+                        & merged[ret_col].notna()]
+            if len(sub) < 10:
+                continue
+            records.append({
+                "style": col.replace("style_", ""),
+                "year": int(y),
+                "n_holdings": len(sub),
+                "portfolio_return": sub[ret_col].mean(),
+            })
+    port = pd.DataFrame(records)
+    port = port.merge(market.rename(columns={"ret": "market_return"}), on="year", how="left")
+    port["excess"] = port["portfolio_return"] - port["market_return"]
+
+    # Portfolio summary
+    records = []
+    for style, sub in port.groupby("style"):
+        sub = sub.sort_values("year")
+        m = metrics(sub["portfolio_return"])
+        me = metrics(sub["excess"])
+        records.append({
+            "style": style,
+            "n_years": m["n"],
+            "cagr": m["cagr"],
+            "cagr_excess": me["cagr"],
+            "sharpe": m["sharpe"],
+            "max_dd": m["max_dd"],
+            "mean_holdings": sub["n_holdings"].mean(),
+        })
+    summary = pd.DataFrame(records).sort_values("cagr", ascending=False)
+    return port, summary, market
+
+
+port_raw, summary_raw, _ = backtest("fwd_ret_uncorrected")
+summary_raw.to_csv(DATA_DIR / "G04_portfolio_summary_uncorrected.csv", index=False)
+
+port, summary, market = backtest("fwd_ret")
+port.to_csv(DATA_DIR / "G04_portfolio_returns.csv", index=False)
 summary.to_csv(DATA_DIR / "G04_portfolio_summary.csv", index=False)
 
 # Plot cumulative returns for top 8 styles + market
