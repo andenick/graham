@@ -17,6 +17,7 @@ Output: merged DataFrame saved to S01/data/graham_base.parquet
 """
 
 import json
+from datetime import date
 import zipfile
 from pathlib import Path
 
@@ -78,6 +79,20 @@ DIVIDEND_CONCEPTS = {
 FRED_MACRO_PATH = OUTPUT_DIR / "fred_macro.parquet"
 
 ALL_CONCEPTS = {**BALANCE_SHEET_CONCEPTS, **DIVIDEND_CONCEPTS}
+
+
+# A 10-K can disclose quarterly amounts ending on the fiscal year-end.
+# Keep roughly annual durations for flows, while retaining instant balances.
+ANNUAL_FLOWS = {"sga_expense", "rd_expense", "stock_comp", "buyback_amount",
+                "buyback_shares_value", "revenue_alt", "revenue_contract"}
+
+
+def _annual(obs: dict) -> bool:
+    try:
+        days = (date.fromisoformat(obs["end"]) - date.fromisoformat(obs["start"])).days + 1
+    except (KeyError, TypeError, ValueError):
+        return False
+    return 330 <= days <= 380
 
 
 def load_ticker_mapping() -> pd.DataFrame:
@@ -235,7 +250,11 @@ def extract_from_companyfacts(ciks: set[str]) -> tuple[pd.DataFrame, pd.DataFram
                         form = obs.get("form", "")
                         if form not in ("10-K", "10-K/A", "20-F"):
                             continue
+                        if col_name in ANNUAL_FLOWS and (unit != "USD" or not _annual(obs)):
+                            continue
                         rows.append({
+                            "filed": obs.get("filed") or "",
+                            "accession": obs.get("accn") or "",
                             "cik": cik_str,
                             "concept": concept,
                             "col": col_name,
@@ -261,7 +280,7 @@ def extract_from_companyfacts(ciks: set[str]) -> tuple[pd.DataFrame, pd.DataFram
     # --- Balance Sheet ---
     bs_cols = set(BALANCE_SHEET_CONCEPTS.values())
     bs = facts[facts["col"].isin(bs_cols)].copy()
-    bs = bs.sort_values(["cik", "year", "col", "end"]).drop_duplicates(
+    bs = bs.sort_values(["cik", "year", "col", "end", "filed", "accession"]).drop_duplicates(
         subset=["cik", "year", "col"], keep="last"
     )
     if not bs.empty:
@@ -321,7 +340,9 @@ def _build_dividend_summary(div_df: pd.DataFrame) -> pd.DataFrame:
             "div_streak": max_streak,
         })
 
-    return pd.DataFrame(summary)
+    return pd.DataFrame(summary, columns=[
+        "cik", "div_years_paid", "div_first_year", "div_last_year", "div_streak"
+    ])
 
 
 def run(skip_companyfacts: bool = False) -> pd.DataFrame:

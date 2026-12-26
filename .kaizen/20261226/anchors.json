@@ -1,0 +1,9 @@
+[
+  "README.md",
+  "LICENSE",
+  "CITATION.cff",
+  "LICENSES.md",
+  "Technical/AnuData/S01/L01_build_xbrl_db.py",
+  "data/MANIFEST.md",
+  "paths.py"
+]

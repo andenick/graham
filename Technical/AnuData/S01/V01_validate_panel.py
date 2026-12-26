@@ -8,6 +8,7 @@ sign checks, magnitude checks, duplicates, temporal coverage.
 Output: console report + S01/data/V01_validation_report.csv
 """
 
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -58,13 +59,12 @@ def check_duplicates(df: pd.DataFrame) -> tuple[str, int]:
 
 def check_cik_format(df: pd.DataFrame) -> tuple[str, str]:
     """CIK should be 10-char zero-padded string."""
-    bad_type = 0 if df["cik"].dtype == "object" else len(df)
-    if bad_type > 0:
-        return "FAIL", f"{bad_type} non-string CIKs"
-
-    bad_len = df["cik"].str.len().ne(10).sum()
-    if bad_len > 0:
-        return "WARN", f"{bad_len} CIKs not 10 chars (may include short CIKs)"
+    valid = df["cik"].map(
+        lambda value: isinstance(value, str) and re.fullmatch(r"[0-9]{10}", value) is not None
+    )
+    bad = len(df) - int(valid.sum())
+    if bad:
+        return "FAIL", f"{bad} CIKs are missing or are not strings of ten ASCII digits"
 
     return "PASS", "All CIKs are 10-char zero-padded strings"
 
@@ -167,12 +167,18 @@ def check_core_coverage(df: pd.DataFrame) -> list[dict]:
     return results
 
 
-def run():
+def run() -> int:
     print("=" * 60)
     print("V01: Graham Panel Validation Report")
     print("=" * 60)
 
     df = pd.read_parquet(BASE_PATH)
+    if df.empty or not {"cik", "fiscal_year"}.issubset(df.columns):
+        print("[FAIL] Expected a nonempty panel with cik and fiscal_year columns")
+        return 1
+    if df["fiscal_year"].isna().any():
+        print("[FAIL] Missing fiscal years must be resolved before grouping")
+        return 1
     print(f"\nPanel: {len(df):,} records, {df['cik'].nunique():,} companies, {len(df.columns)} columns")
     print(f"Years: {df['fiscal_year'].min()} - {df['fiscal_year'].max()}")
 
@@ -259,6 +265,11 @@ def run():
     print(f"Validation report saved: {REPORT_PATH}")
     print(f"{'=' * 60}")
 
+    failed = "FAIL" in (dupe_status, cik_status, ref_status) or any(
+        result["status"] == "FAIL" for result in core_results + sign_results + mag_results
+    )
+    return int(failed)
+
 
 if __name__ == "__main__":
-    run()
+    raise SystemExit(run())

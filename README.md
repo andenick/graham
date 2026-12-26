@@ -275,18 +275,12 @@ Measured from the tracked tree:
 
 Be aware of what this repository does and does not let you check:
 
-- **Essentially no test coverage, and no CI.** There is exactly one test — a smoke test that
-  compiles every shipped script:
-
-  ```
-  python tests/test_scripts_compile.py     # or: pytest tests/
-  ```
-
-  It needs no data and no third-party packages, and it catches syntax errors and nothing
-  else. No analysis in this repository has a correctness test, and nothing runs on push.
-  The files with "test" in the name (`S14/H09_rate_stress_test.py`,
-  `S35/G04_backtest_engine.py`) are subject-matter analyses, not software tests.
-  `S01/V01_validate_panel.py` is a data-quality report on a built panel, not a test of the code.
+- **Offline tests.** Run `python tests/test_scripts_compile.py` to check Python syntax.
+  Run `python tests/test_panel_contract.py` with pandas and PyArrow installed to check
+  V01 against temporary Parquet fixtures. These tests leave the research data untouched.
+  The V01 command exits 1 on validation failures, including duplicate keys, malformed
+  CIKs, missing fiscal years, and failed core-column coverage. Warnings remain advisory.
+  The tests do not establish the correctness of downstream economic analyses.
 - **No sample data.** The repository ships code only, so there is nothing to smoke-test
   against until you have assembled the data tree described in `data/MANIFEST.md`.
 - **The Key Findings above have not been independently re-verified here.** They were produced
